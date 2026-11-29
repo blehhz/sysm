@@ -1,3 +1,4 @@
+import time
 import os
 import psutil
 import platform
@@ -48,8 +49,11 @@ def get_kernel_info():
 
 def get_os_info():
     return {
-        key.lower(): value
-        for key, value in platform.freedesktop_os_release().items()
+        **{
+            key.lower(): value
+            for key, value in platform.freedesktop_os_release().items()
+        },
+        "shell": os.environ.get("SHELL")
     }
 
 def get_cpu_info():
@@ -124,16 +128,32 @@ def get_storage_devices():
 
     return devices
 
+def get_up_time():
+    uptime = int(time.time() - psutil.boot_time())
+
+    days, remainder = divmod(uptime, 86400)
+    hours, remainder = divmod(remainder, 3600)
+    minutes, seconds = divmod(remainder, 60)
+    return {
+        "days": days,
+        "hours": hours,
+        "minutes": minutes,
+        "seconds": seconds,
+    }
+
+
+
 def get_system_info():
     return {
-        'cpu_info' : get_cpu_info(),
-        'kernel_info' : get_kernel_info(),
         'os_info' : get_os_info(),
+        'kernel_info' : get_kernel_info(),
         'memory_devices' : get_memory_devices(),
         'storage_devices' : get_storage_devices(),
         'dmi' : {
             'system_info' : get_dmi_system_info(),
             'bios_info' : get_dmi_bios_info(),
             'chassis_info' : get_dmi_chassis_info()
-        }
+        },
+        'uptime': get_up_time(),
+        'cpu_info' : get_cpu_info()
     }
