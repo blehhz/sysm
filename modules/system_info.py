@@ -142,6 +142,68 @@ def get_up_time():
     }
 
 
+def get_network_info():
+
+    interfaces = {}
+
+    addresses = psutil.net_if_addrs()
+    interface_stats = psutil.net_if_stats()
+    network_io = psutil.net_io_counters(pernic=True)
+
+    for interface, addrs in addresses.items():
+
+        ipv4_addresses = []
+        ipv6_addresses = []
+        mac_address = None
+
+        for addr in addrs:
+
+            if addr.family == socket.AF_INET:
+                ipv4_addresses.append({
+                    "address": addr.address,
+                    "netmask": addr.netmask,
+                    "broadcast": addr.broadcast
+                })
+
+            elif addr.family == socket.AF_INET6:
+                ipv6_addresses.append({
+                    "address": addr.address,
+                    "netmask": addr.netmask
+                })
+
+            elif addr.family == psutil.AF_LINK:
+                mac_address = addr.address
+
+        stats = interface_stats.get(interface)
+        io = network_io.get(interface)
+
+        interfaces[interface] = {
+            "status": stats.isup if stats else False,
+            "speed_mbps": stats.speed if stats else None,
+            "mtu": stats.mtu if stats else None,
+
+            "mac_address": mac_address,
+
+            "ipv4": ipv4_addresses,
+            "ipv6": ipv6_addresses,
+
+            "traffic": {
+                "bytes_sent": io.bytes_sent if io else 0,
+                "bytes_received": io.bytes_recv if io else 0,
+                "packets_sent": io.packets_sent if io else 0,
+                "packets_received": io.packets_recv if io else 0,
+                "errors_in": io.errin if io else 0,
+                "errors_out": io.errout if io else 0,
+                "drops_in": io.dropin if io else 0,
+                "drops_out": io.dropout if io else 0
+            }
+        }
+
+    return {
+        "hostname": socket.gethostname(),
+        "interfaces": interfaces
+    }
+
 
 def get_system_info():
     return {
@@ -149,6 +211,7 @@ def get_system_info():
         'kernel_info' : get_kernel_info(),
         'memory_devices' : get_memory_devices(),
         'storage_devices' : get_storage_devices(),
+        'network_info': get_network_info(),
         'dmi' : {
             'system_info' : get_dmi_system_info(),
             'bios_info' : get_dmi_bios_info(),
