@@ -30,7 +30,7 @@ def initialize():
     psutil.cpu_percent(interval=None)
 
 
-def collect_metric():
+def collect_metrics():
     freq = psutil.cpu_freq()
     return {
         "usage_percent": psutil.cpu_percent(interval=None),
