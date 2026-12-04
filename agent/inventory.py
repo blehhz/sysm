@@ -18,3 +18,6 @@ def collect_inventory():
         "network_interfaces": network_info
     }
 
+if __name__ == "__main__":
+    import json
+    print(json.dumps(collect_inventory(), indent=4))

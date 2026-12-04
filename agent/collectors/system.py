@@ -13,18 +13,18 @@ def read_dmi(key):
 def get_dmi_info():
     return {
         "system": {
-            'manufacturer' : read_dmi("sys_vendor"),
-            'product_name' : read_dmi("product_name"),
-            'version' : read_dmi("product_version")
+            "manufacturer" : read_dmi("sys_vendor"),
+            "product_name" : read_dmi("product_name"),
+            "version" : read_dmi("product_version")
         },
         "bios": {
-            'vendor' : read_dmi("bios_vendor"),
-            'version' : read_dmi("bios_version"),
-            'release_date' : read_dmi("bios_date"),
+            "vendor" : read_dmi("bios_vendor"),
+            "version" : read_dmi("bios_version"),
+            "release_date" : read_dmi("bios_date"),
         },
         "chassis": {
-            'vendor' : read_dmi("chassis_vendor"),
-            'version' : read_dmi("chassis_version")
+            "vendor" : read_dmi("chassis_vendor"),
+            "version" : read_dmi("chassis_version")
         }
     }
 
